@@ -1,0 +1,3408 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>سازنده کاتالوگ HTML محصولات</title>
+  <script src="vendor/xlsx.full.min.js"></script>
+  <script>
+    if (!window.XLSX) {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>');
+    }
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --line: #dde4f0;
+      --line-strong: #c8d2e3;
+      --text: #172033;
+      --muted: #667085;
+      --muted-strong: #475467;
+      --blue: #2563eb;
+      --violet: #7c3aed;
+      --green: #0f9f6e;
+      --amber: #c47f13;
+      --shadow: 0 20px 50px rgba(30, 41, 59, 0.09);
+      --shadow-soft: 0 10px 24px rgba(30, 41, 59, 0.07);
+      --radius: 8px;
+      --font: "Vazirmatn", "IRANSans", "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        linear-gradient(180deg, rgba(37, 99, 235, 0.08), rgba(37, 99, 235, 0) 340px),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.75;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app-shell {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0 48px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .logo {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      place-items: center;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--blue), var(--violet));
+      color: #fff;
+      box-shadow: 0 12px 26px rgba(37, 99, 235, 0.25);
+      flex: 0 0 auto;
+    }
+
+    .logo svg,
+    .button svg,
+    .icon-button svg {
+      width: 20px;
+      height: 20px;
+      stroke-width: 2;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(1.35rem, 3vw, 2.2rem);
+      line-height: 1.35;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-top: 4px;
+      max-width: 760px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(330px, 0.42fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(216, 226, 240, 0.95);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel-header h2,
+    .panel-header h3 {
+      font-size: 1rem;
+      line-height: 1.35;
+    }
+
+    .panel-body {
+      padding: 20px;
+    }
+
+    .upload-zone {
+      position: relative;
+      display: grid;
+      gap: 18px;
+      place-items: center;
+      min-height: 285px;
+      padding: 28px;
+      border: 1.5px dashed #9fb4d9;
+      border-radius: var(--radius);
+      background:
+        linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(124, 58, 237, 0.04)),
+        #fff;
+      text-align: center;
+      transition: border-color 160ms ease, transform 160ms ease, background 160ms ease;
+    }
+
+    .upload-zone.is-dragover {
+      transform: translateY(-2px);
+      border-color: var(--blue);
+      background: #f2f6ff;
+    }
+
+    .upload-icon {
+      display: grid;
+      width: 68px;
+      height: 68px;
+      place-items: center;
+      border-radius: 8px;
+      background: #eef4ff;
+      color: var(--blue);
+    }
+
+    .upload-icon svg {
+      width: 30px;
+      height: 30px;
+    }
+
+    .upload-copy {
+      display: grid;
+      gap: 8px;
+      max-width: 620px;
+    }
+
+    .upload-copy strong {
+      font-size: 1.15rem;
+    }
+
+    .upload-copy span {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .file-input {
+      display: none;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      padding: 9px 14px;
+      background: #fff;
+      color: var(--text);
+      text-decoration: none;
+      transition: transform 140ms ease, box-shadow 140ms ease, background 140ms ease, border-color 140ms ease;
+      white-space: nowrap;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px rgba(30, 41, 59, 0.08);
+    }
+
+    .button.primary {
+      background: linear-gradient(135deg, var(--blue), var(--violet));
+      color: #fff;
+      box-shadow: 0 12px 24px rgba(37, 99, 235, 0.24);
+    }
+
+    .button.secondary {
+      border-color: var(--line-strong);
+      color: var(--muted-strong);
+    }
+
+    .button.success {
+      background: var(--green);
+      color: #fff;
+      box-shadow: 0 12px 24px rgba(15, 159, 110, 0.2);
+    }
+
+    .button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .file-pill {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface-soft);
+      color: var(--muted-strong);
+    }
+
+    .file-pill.is-visible {
+      display: inline-flex;
+    }
+
+    .file-pill span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat {
+      min-height: 88px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 1.55rem;
+      line-height: 1.2;
+    }
+
+    .notice,
+    .error-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      font-size: 0.92rem;
+    }
+
+    .notice.is-visible,
+    .error-box.is-visible {
+      display: block;
+    }
+
+    .notice {
+      border: 1px solid rgba(37, 99, 235, 0.18);
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .error-box {
+      border: 1px solid rgba(220, 38, 38, 0.18);
+      background: #fff1f2;
+      color: #b42318;
+    }
+
+    .preview-section {
+      margin-top: 18px;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 42px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 0 12px;
+      color: var(--muted);
+    }
+
+    .search-box input {
+      width: 100%;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--text);
+    }
+
+    .preview-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .preview-row {
+      display: grid;
+      grid-template-columns: 58px minmax(0, 1fr);
+      gap: 12px;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .preview-thumb {
+      display: grid;
+      width: 58px;
+      height: 58px;
+      place-items: center;
+      overflow: hidden;
+      border-radius: var(--radius);
+      background: #edf2f7;
+      color: var(--muted);
+      font-size: 0.74rem;
+      text-align: center;
+    }
+
+    .preview-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .preview-content {
+      min-width: 0;
+    }
+
+    .preview-title {
+      overflow: hidden;
+      color: var(--text);
+      font-weight: 800;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .preview-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .mini-chip {
+      display: inline-flex;
+      align-items: center;
+      max-width: 220px;
+      min-height: 26px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: var(--muted-strong);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      display: grid;
+      min-height: 180px;
+      place-items: center;
+      border: 1px dashed var(--line-strong);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.64);
+      color: var(--muted);
+      text-align: center;
+      padding: 28px;
+    }
+
+    .loader {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted-strong);
+    }
+
+    .loader.is-visible {
+      display: inline-flex;
+    }
+
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(37, 99, 235, 0.18);
+      border-top-color: var(--blue);
+      border-radius: 50%;
+      animation: spin 780ms linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 920px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar,
+      .toolbar {
+        align-items: stretch;
+        grid-template-columns: 1fr;
+        flex-direction: column;
+      }
+
+      .topbar .actions,
+      .toolbar .actions {
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .app-shell {
+        width: min(100% - 22px, 1180px);
+        padding-top: 18px;
+      }
+
+      .panel-body,
+      .panel-header {
+        padding: 14px;
+      }
+
+      .upload-zone {
+        min-height: 245px;
+        padding: 18px;
+      }
+
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .button {
+        width: 100%;
+      }
+
+      .actions {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand-mark">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M4 7.5 12 3l8 4.5-8 4.5L4 7.5Z"></path>
+            <path d="M4 12.5 12 17l8-4.5"></path>
+            <path d="M4 17.5 12 22l8-4.5"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>سازنده کاتالوگ HTML محصولات</h1>
+          <p class="subtitle">فایل Excel یا CSV محصولات را بدهید، پیش‌نمایش بگیرید و یک صفحه HTML مستقل، راست‌چین، قابل جستجو، قابل فیلتر و قابل کپی دانلود کنید.</p>
+        </div>
+      </div>
+      <div class="loader" id="loader" role="status" aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>در حال پردازش فایل...</span>
+      </div>
+    </header>
+
+    <section class="layout" aria-label="ابزار ساخت خروجی">
+      <div>
+        <section class="panel" aria-labelledby="uploadTitle">
+          <div class="panel-header">
+            <h2 id="uploadTitle">ورودی محصولات</h2>
+            <div class="file-pill" id="filePill">
+              <span id="fileName"></span>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="upload-zone" id="dropZone">
+              <div class="upload-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path d="M12 3v12"></path>
+                  <path d="m7 8 5-5 5 5"></path>
+                  <path d="M5 15v3a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-3"></path>
+                </svg>
+              </div>
+              <div class="upload-copy">
+                <strong>فایل را اینجا رها کنید یا با دکمه انتخاب کنید</strong>
+                <span>فرمت‌های پشتیبانی‌شده: xlsx، xls و csv. هر ردیف فایل به عنوان یک محصول پردازش می‌شود.</span>
+              </div>
+              <div class="actions">
+                <label class="button primary" for="fileInput">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"></path>
+                    <path d="M14 2v6h6"></path>
+                    <path d="M12 18v-6"></path>
+                    <path d="m9 15 3 3 3-3"></path>
+                  </svg>
+                  انتخاب فایل
+                </label>
+                <button class="button secondary" type="button" id="clearButton" disabled>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                    <path d="M3 6h18"></path>
+                    <path d="M8 6V4h8v2"></path>
+                    <path d="m19 6-1 14H6L5 6"></path>
+                  </svg>
+                  پاک کردن
+                </button>
+              </div>
+              <input class="file-input" id="fileInput" type="file" accept=".xlsx,.xls,.csv">
+            </div>
+
+            <div class="status-row">
+              <span id="statusText">هنوز فایلی انتخاب نشده است.</span>
+              <span>پردازش در مرورگر انجام می‌شود.</span>
+            </div>
+            <div class="notice" id="noticeBox"></div>
+            <div class="error-box" id="errorBox" role="alert"></div>
+          </div>
+        </section>
+
+        <section class="panel preview-section" aria-labelledby="previewTitle">
+          <div class="panel-header">
+            <h2 id="previewTitle">پیش‌نمایش محصولات</h2>
+            <span id="previewCount" class="mini-chip">۰ محصول</span>
+          </div>
+          <div class="panel-body">
+            <div class="toolbar">
+              <label class="search-box" for="previewSearch">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <path d="m21 21-4.3-4.3"></path>
+                </svg>
+                <input id="previewSearch" type="search" placeholder="جستجو در پیش‌نمایش..." autocomplete="off" disabled>
+              </label>
+              <div class="actions">
+                <button class="button success" type="button" id="buildButton" disabled>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <path d="m7 10 5 5 5-5"></path>
+                    <path d="M12 15V3"></path>
+                  </svg>
+                  ساخت فایل HTML
+                </button>
+              </div>
+            </div>
+            <div class="preview-list" id="previewList">
+              <div class="empty-state">پس از آپلود فایل، ۲۰ محصول اول اینجا نمایش داده می‌شود.</div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="panel" aria-labelledby="summaryTitle">
+        <div class="panel-header">
+          <h2 id="summaryTitle">خلاصه فایل</h2>
+        </div>
+        <div class="panel-body">
+          <div class="summary-grid">
+            <div class="stat">
+              <span>کل محصولات</span>
+              <strong id="statTotal">۰</strong>
+            </div>
+            <div class="stat">
+              <span>برندها</span>
+              <strong id="statBrands">۰</strong>
+            </div>
+            <div class="stat">
+              <span>دسته‌بندی‌ها</span>
+              <strong id="statCategories">۰</strong>
+            </div>
+            <div class="stat">
+              <span>دارای تصویر</span>
+              <strong id="statImages">۰</strong>
+            </div>
+            <div class="stat">
+              <span>دارای قیمت</span>
+              <strong id="statPrices">۰</strong>
+            </div>
+            <div class="stat">
+              <span>ستون‌های اضافه</span>
+              <strong id="statExtras">۰</strong>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const state = {
+      fileName: "",
+      products: [],
+      stats: createEmptyStats(),
+      previewQuery: ""
+    };
+
+    const fieldAliases = {
+      title: ["title", "name", "product title", "product_name", "product name", "عنوان", "عنوان محصول", "نام", "نام محصول"],
+      url: ["url", "link", "product url", "product_url", "product link", "permalink", "لینک", "پیوند", "آدرس"],
+      image: ["image", "image_url", "image url", "img", "thumbnail", "picture", "photo", "تصویر", "عکس", "تصویر محصول"],
+      categories: ["categories", "category", "cat", "cats", "دسته", "دسته بندی", "دسته‌بندی", "دسته ها", "دسته‌ها"],
+      brand: ["brand", "manufacturer", "maker", "برند", "مارک", "سازنده"],
+      price: ["price", "price 2", "price_2", "cost", "sale_price", "regular_price", "amount", "قیمت", "مبلغ"],
+      content: ["content", "description", "desc", "body", "summary", "توضیحات", "شرح", "متن"],
+      attributes: ["attributes", "attribute", "attrs", "features", "specifications", "specs", "properties", "مشخصات", "ویژگی", "ویژگی ها", "ویژگی‌ها"]
+    };
+
+    const invalidTextValues = new Set(["", "null", "undefined", "nan", "none", "n/a", "na", "-", "--", "_"]);
+    const fileInput = document.getElementById("fileInput");
+    const dropZone = document.getElementById("dropZone");
+    const loader = document.getElementById("loader");
+    const errorBox = document.getElementById("errorBox");
+    const noticeBox = document.getElementById("noticeBox");
+    const statusText = document.getElementById("statusText");
+    const filePill = document.getElementById("filePill");
+    const fileNameEl = document.getElementById("fileName");
+    const clearButton = document.getElementById("clearButton");
+    const buildButton = document.getElementById("buildButton");
+    const previewSearch = document.getElementById("previewSearch");
+    const previewList = document.getElementById("previewList");
+    const previewCount = document.getElementById("previewCount");
+    const statTotal = document.getElementById("statTotal");
+    const statBrands = document.getElementById("statBrands");
+    const statCategories = document.getElementById("statCategories");
+    const statImages = document.getElementById("statImages");
+    const statPrices = document.getElementById("statPrices");
+    const statExtras = document.getElementById("statExtras");
+
+    fileInput.addEventListener("change", function () {
+      const file = fileInput.files && fileInput.files[0];
+      if (file) processFile(file);
+    });
+
+    clearButton.addEventListener("click", resetApp);
+    buildButton.addEventListener("click", downloadOutputHtml);
+    previewSearch.addEventListener("input", function () {
+      state.previewQuery = normalizeForSearch(previewSearch.value);
+      renderPreview();
+    });
+
+    ["dragenter", "dragover"].forEach(function (eventName) {
+      dropZone.addEventListener(eventName, function (event) {
+        event.preventDefault();
+        dropZone.classList.add("is-dragover");
+      });
+    });
+
+    ["dragleave", "drop"].forEach(function (eventName) {
+      dropZone.addEventListener(eventName, function (event) {
+        event.preventDefault();
+        dropZone.classList.remove("is-dragover");
+      });
+    });
+
+    dropZone.addEventListener("drop", function (event) {
+      const file = event.dataTransfer.files && event.dataTransfer.files[0];
+      if (file) processFile(file);
+    });
+
+    async function processFile(file) {
+      hideMessages();
+      setLoading(true);
+      try {
+        validateFile(file);
+        const rows = await readRowsFromFile(file);
+        if (!rows.length) {
+          throw new Error("هیچ ردیفی در فایل پیدا نشد. لطفاً فایل را با یک ردیف عنوان ستون و حداقل یک محصول بررسی کنید.");
+        }
+
+        const result = normalizeProducts(rows);
+        if (!result.products.length) {
+          throw new Error("ردیف قابل استفاده‌ای پیدا نشد. همه مقادیر فایل خالی یا نامعتبر هستند.");
+        }
+
+        state.fileName = file.name;
+        state.products = result.products;
+        state.stats = result.stats;
+        state.previewQuery = "";
+        previewSearch.value = "";
+        updateUiAfterLoad();
+        showNotice("فایل با موفقیت خوانده شد. پیش‌نمایش را بررسی کنید و بعد خروجی HTML را بسازید.");
+      } catch (error) {
+        resetDataOnly();
+        showError(error.message || "هنگام پردازش فایل خطایی رخ داد.");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function validateFile(file) {
+      const extension = getFileExtension(file.name);
+      if (!["xlsx", "xls", "csv"].includes(extension)) {
+        throw new Error("فرمت فایل پشتیبانی نمی‌شود. فقط xlsx، xls یا csv انتخاب کنید.");
+      }
+      if (file.size === 0) {
+        throw new Error("فایل انتخاب‌شده خالی است.");
+      }
+    }
+
+    async function readRowsFromFile(file) {
+      const extension = getFileExtension(file.name);
+      if (extension === "csv") {
+        const text = await file.text();
+        return parseCsvToObjects(text);
+      }
+
+      if (!window.XLSX) {
+        throw new Error("کتابخانه خواندن Excel بارگذاری نشد. اتصال اینترنت را بررسی کنید و صفحه را دوباره باز کنید.");
+      }
+
+      const buffer = await file.arrayBuffer();
+      const workbook = XLSX.read(buffer, { type: "array", cellDates: false, raw: false });
+      const sheetName = workbook.SheetNames[0];
+      if (!sheetName) {
+        throw new Error("هیچ شیتی در فایل Excel پیدا نشد.");
+      }
+
+      const sheet = workbook.Sheets[sheetName];
+      return XLSX.utils.sheet_to_json(sheet, { defval: "", raw: false });
+    }
+
+    function parseCsvToObjects(text) {
+      const normalizedText = String(text || "").replace(/^\uFEFF/, "");
+      if (!normalizedText.trim()) return [];
+      const delimiter = detectDelimiter(normalizedText);
+      const rows = parseDelimitedRows(normalizedText, delimiter);
+      const headerRow = rows.shift() || [];
+      const headers = makeUniqueHeaders(headerRow.map(function (header, index) {
+        const cleaned = cleanText(header);
+        return cleaned || "column_" + (index + 1);
+      }));
+
+      return rows
+        .filter(function (row) {
+          return row.some(isMeaningful);
+        })
+        .map(function (row) {
+          const item = {};
+          headers.forEach(function (header, index) {
+            item[header] = row[index] || "";
+          });
+          return item;
+        });
+    }
+
+    function detectDelimiter(text) {
+      const firstLine = text.split(/\r?\n/).find(function (line) {
+        return line.trim();
+      }) || "";
+      const candidates = [",", ";", "\t"];
+      return candidates
+        .map(function (delimiter) {
+          return { delimiter: delimiter, count: firstLine.split(delimiter).length };
+        })
+        .sort(function (a, b) {
+          return b.count - a.count;
+        })[0].delimiter;
+    }
+
+    function parseDelimitedRows(text, delimiter) {
+      const rows = [];
+      let row = [];
+      let field = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i += 1) {
+        const char = text[i];
+        const nextChar = text[i + 1];
+
+        if (char === "\"") {
+          if (inQuotes && nextChar === "\"") {
+            field += "\"";
+            i += 1;
+          } else {
+            inQuotes = !inQuotes;
+          }
+          continue;
+        }
+
+        if (!inQuotes && char === delimiter) {
+          row.push(field);
+          field = "";
+          continue;
+        }
+
+        if (!inQuotes && (char === "\n" || char === "\r")) {
+          if (char === "\r" && nextChar === "\n") i += 1;
+          row.push(field);
+          rows.push(row);
+          row = [];
+          field = "";
+          continue;
+        }
+
+        field += char;
+      }
+
+      row.push(field);
+      rows.push(row);
+      return rows;
+    }
+
+    function normalizeProducts(rows) {
+      const headers = collectHeaders(rows);
+      const fieldMap = detectFieldMap(headers);
+      const groupedHeaders = detectGroupedHeaders(headers);
+      const attributeHeaders = detectNumberedAttributeHeaders(headers);
+      const excludedHeaders = new Set();
+
+      Object.keys(fieldMap).forEach(function (key) {
+        if (fieldMap[key]) excludedHeaders.add(fieldMap[key]);
+      });
+      groupedHeaders.ignored.forEach(function (header) {
+        excludedHeaders.add(header);
+      });
+      groupedHeaders.categories.forEach(function (header) {
+        excludedHeaders.add(header);
+      });
+      groupedHeaders.brands.forEach(function (header) {
+        excludedHeaders.add(header);
+      });
+      groupedHeaders.priceDiscounts.forEach(function (header) {
+        excludedHeaders.add(header);
+      });
+      groupedHeaders.prices.forEach(function (header) {
+        excludedHeaders.add(header);
+      });
+      attributeHeaders.forEach(function (item) {
+        excludedHeaders.add(item.header);
+      });
+
+      const products = [];
+      let extraFieldUsage = 0;
+
+      rows.forEach(function (row, index) {
+        const extras = headers
+          .filter(function (header) {
+            return !excludedHeaders.has(header);
+          })
+          .map(function (header) {
+            return { label: cleanHeader(header), value: cleanText(row[header]) };
+          })
+          .filter(function (item) {
+            return isMeaningful(item.label) && isMeaningful(item.value);
+          });
+
+        const title = cleanText(getMappedValue(row, fieldMap.title)) || "محصول " + toPersianNumber(index + 1);
+        const url = sanitizeUrl(cleanText(getMappedValue(row, fieldMap.url)));
+        const imageUrl = sanitizeImageUrl(cleanText(getMappedValue(row, fieldMap.image)));
+        const brand = getCombinedFieldText(row, groupedHeaders.brands, fieldMap.brand, " / ");
+        const price = getPreferredPrice(row, groupedHeaders.priceDiscounts, groupedHeaders.prices, fieldMap.price);
+        const priceValue = parsePriceNumber(price);
+        const content = cleanText(getMappedValue(row, fieldMap.content));
+        const categories = getCombinedCategories(row, groupedHeaders.categories, fieldMap.categories);
+        const mainCategory = categories.length ? categories[categories.length - 1] : "";
+        const attributeItems = collectAttributeItems(row, fieldMap.attributes, attributeHeaders);
+
+        if (!isMeaningful(title) && !isMeaningful(brand) && !isMeaningful(price) && !content && !extras.length) {
+          return;
+        }
+
+        if (extras.length) extraFieldUsage += 1;
+
+        products.push({
+          id: "p" + (index + 1),
+          title: title,
+          url: url,
+          imageUrl: imageUrl,
+          categories: categories,
+          mainCategory: mainCategory,
+          brand: brand,
+          price: price,
+          priceValue: priceValue,
+          hasNumericPrice: Number.isFinite(priceValue),
+          content: content,
+          attributes: pairAttributeItems(attributeItems),
+          extras: extras
+        });
+      });
+
+      const stats = calculateStats(products, extraFieldUsage);
+      return { products: products, stats: stats };
+    }
+
+    function collectHeaders(rows) {
+      const seen = new Set();
+      const headers = [];
+      rows.forEach(function (row) {
+        Object.keys(row || {}).forEach(function (header) {
+          if (!seen.has(header)) {
+            seen.add(header);
+            headers.push(header);
+          }
+        });
+      });
+      return headers;
+    }
+
+    function makeUniqueHeaders(headers) {
+      const counts = new Map();
+      return headers.map(function (header) {
+        const base = cleanText(header) || "column";
+        const usedCount = counts.get(base) || 0;
+        counts.set(base, usedCount + 1);
+        return usedCount === 0 ? base : base + "_" + usedCount;
+      });
+    }
+
+    function detectFieldMap(headers) {
+      const map = {};
+      Object.keys(fieldAliases).forEach(function (field) {
+        map[field] = "";
+        const aliases = fieldAliases[field].map(normalizeKey);
+        const found = headers.find(function (header) {
+          const normalized = normalizeKey(header);
+          return aliases.includes(normalized);
+        });
+        if (found) map[field] = found;
+      });
+      return map;
+    }
+
+    function detectGroupedHeaders(headers) {
+      return {
+        ignored: headers.filter(isIgnoredHeader),
+        categories: headers.filter(function (header) {
+          return isRepeatedFieldHeader(header, ["category", "categories", "cat"]);
+        }),
+        brands: headers.filter(function (header) {
+          return isRepeatedFieldHeader(header, ["brand"]);
+        }),
+        priceDiscounts: headers.filter(isPriceDiscountHeader),
+        prices: headers.filter(isPriceHeader)
+      };
+    }
+
+    function isIgnoredHeader(header) {
+      const normalized = normalizeKey(header);
+      return normalized === "web_scraper_start_url" || normalized === "web_scraper_starturl";
+    }
+
+    function isRepeatedFieldHeader(header, bases) {
+      const normalized = normalizeKey(header);
+      return bases.some(function (base) {
+        return normalized === base || normalized.startsWith(base + "_") && /^\d+$/.test(normalized.slice(base.length + 1));
+      });
+    }
+
+    function isPriceDiscountHeader(header) {
+      const normalized = normalizeKey(header);
+      return normalized === "price_discount"
+        || normalized === "price_dicount"
+        || normalized === "discount_price"
+        || normalized === "dicount_price"
+        || normalized === "discounted_price"
+        || normalized === "price_sale"
+        || normalized === "sale_price"
+        || normalized.indexOf("price_discount") === 0
+        || normalized.indexOf("price_dicount") === 0
+        || normalized.includes("price") && normalized.includes("discount")
+        || normalized.includes("price") && normalized.includes("dicount")
+        || normalized.includes("قیمت") && normalized.includes("تخفیف");
+    }
+
+    function isPriceHeader(header) {
+      const normalized = normalizeKey(header);
+      if (isPriceDiscountHeader(header)) return false;
+      return normalized === "price"
+        || normalized === "regular_price"
+        || normalized === "amount"
+        || /^price_\d+$/.test(normalized)
+        || /^price\d+$/.test(normalized)
+        || normalized === "قیمت"
+        || normalized === "مبلغ";
+    }
+
+    function detectNumberedAttributeHeaders(headers) {
+      return headers
+        .map(function (header) {
+          const normalized = normalizeKey(header);
+          const match = normalized.match(/^(attribute|attributes|attr|feature|features|spec|specs|property|properties|ویژگی|مشخصات)_?(\d+)$/);
+          return match ? { header: header, index: Number(match[2]) } : null;
+        })
+        .filter(Boolean)
+        .sort(function (a, b) {
+          return a.index - b.index;
+        });
+    }
+
+    function collectAttributeItems(row, bulkAttributeHeader, numberedAttributeHeaders) {
+      const items = [];
+
+      if (bulkAttributeHeader) {
+        parseAttributeValue(row[bulkAttributeHeader]).forEach(function (item) {
+          items.push(item);
+        });
+      }
+
+      numberedAttributeHeaders.forEach(function (item) {
+        const value = cleanText(row[item.header]);
+        items.push(value);
+      });
+
+      if (hasWeightAttributeOffset(items, bulkAttributeHeader)) {
+        items.shift();
+      }
+
+      return items;
+    }
+
+    function hasWeightAttributeOffset(items, bulkAttributeHeader) {
+      if (bulkAttributeHeader || !items.length) return false;
+      return normalizeForSearch(items[0]) === "وزن";
+    }
+
+    function getCombinedCategories(row, categoryHeaders, fallbackHeader) {
+      const headers = mergeHeaderLists(categoryHeaders, fallbackHeader ? [fallbackHeader] : []);
+      return uniqueValues(headers.flatMap(function (header) {
+        return parseListValue(row[header]);
+      }));
+    }
+
+    function getCombinedFieldText(row, groupedHeaders, fallbackHeader, separator) {
+      const headers = mergeHeaderLists(groupedHeaders, fallbackHeader ? [fallbackHeader] : []);
+      return uniqueValues(headers.map(function (header) {
+        return cleanText(row[header]);
+      }).filter(isMeaningful)).join(separator || " / ");
+    }
+
+    function getPreferredPrice(row, discountHeaders, priceHeaders, fallbackHeader) {
+      const preferredHeaders = mergeHeaderLists(discountHeaders, priceHeaders, fallbackHeader ? [fallbackHeader] : []);
+      for (let index = 0; index < preferredHeaders.length; index += 1) {
+        const value = cleanText(row[preferredHeaders[index]]);
+        if (isMeaningful(value)) return value;
+      }
+      return "";
+    }
+
+    function mergeHeaderLists() {
+      const seen = new Set();
+      const merged = [];
+      Array.from(arguments).forEach(function (headers) {
+        headers.forEach(function (header) {
+          if (!header || seen.has(header)) return;
+          seen.add(header);
+          merged.push(header);
+        });
+      });
+      return merged;
+    }
+
+    function parseAttributeValue(value) {
+      const raw = cleanText(value);
+      if (!isMeaningful(raw)) return [];
+
+      if ((raw.startsWith("[") && raw.endsWith("]")) || (raw.startsWith("{") && raw.endsWith("}"))) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            return parsed.map(cleanText).filter(isMeaningful);
+          }
+          if (parsed && typeof parsed === "object") {
+            const objectItems = [];
+            Object.keys(parsed).forEach(function (key) {
+              const name = cleanText(key);
+              const itemValue = cleanText(parsed[key]);
+              if (isMeaningful(name) || isMeaningful(itemValue)) {
+                objectItems.push(name, itemValue);
+              }
+            });
+            return objectItems;
+          }
+        } catch (error) {
+          // Continue with separator-based parsing.
+        }
+      }
+
+      const withoutTags = raw
+        .replace(/<br\s*\/?>/gi, "\n")
+        .replace(/<\/p>/gi, "\n")
+        .replace(/<[^>]+>/g, " ");
+
+      const strongSeparators = /[\n|؛;]/;
+      const sourceItems = strongSeparators.test(withoutTags)
+        ? withoutTags.split(strongSeparators)
+        : withoutTags.split(",");
+
+      const items = [];
+      sourceItems.map(cleanText).filter(isMeaningful).forEach(function (part) {
+        const colonIndex = part.search(/[:：=]/);
+        if (colonIndex > 0 && colonIndex < part.length - 1) {
+          items.push(cleanText(part.slice(0, colonIndex)));
+          items.push(cleanText(part.slice(colonIndex + 1)));
+        } else {
+          items.push(part);
+        }
+      });
+
+      return items;
+    }
+
+    function pairAttributeItems(items) {
+      const pairs = [];
+      for (let index = 0; index < items.length; index += 2) {
+        const name = cleanText(items[index]);
+        const value = cleanText(items[index + 1] || "");
+        if (isMeaningful(name) || isMeaningful(value)) {
+          pairs.push({ name: name, value: value });
+        }
+      }
+      return pairs;
+    }
+
+    function parseListValue(value) {
+      const raw = cleanText(value);
+      if (!isMeaningful(raw)) return [];
+
+      if (raw.startsWith("[") && raw.endsWith("]")) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            return uniqueValues(parsed.map(cleanText).filter(isMeaningful));
+          }
+        } catch (error) {
+          // Fall back to separator parsing.
+        }
+      }
+
+      return uniqueValues(raw
+        .replace(/<br\s*\/?>/gi, "\n")
+        .split(/[\n|،,؛;>\/]+/)
+        .map(cleanText)
+        .filter(isMeaningful));
+    }
+
+    function calculateStats(products, extraFieldUsage) {
+      const brandSet = new Set();
+      const categorySet = new Set();
+      let imageCount = 0;
+      let priceCount = 0;
+
+      products.forEach(function (product) {
+        if (isMeaningful(product.brand)) brandSet.add(product.brand);
+        product.categories.forEach(function (category) {
+          categorySet.add(category);
+        });
+        if (isMeaningful(product.imageUrl)) imageCount += 1;
+        if (isMeaningful(product.price)) priceCount += 1;
+      });
+
+      return {
+        total: products.length,
+        brands: brandSet.size,
+        categories: categorySet.size,
+        images: imageCount,
+        prices: priceCount,
+        extras: extraFieldUsage
+      };
+    }
+
+    function createEmptyStats() {
+      return { total: 0, brands: 0, categories: 0, images: 0, prices: 0, extras: 0 };
+    }
+
+    function updateUiAfterLoad() {
+      filePill.classList.add("is-visible");
+      fileNameEl.textContent = state.fileName;
+      statusText.textContent = "فایل آماده است: " + toPersianNumber(state.products.length) + " محصول خوانده شد.";
+      clearButton.disabled = false;
+      buildButton.disabled = false;
+      previewSearch.disabled = false;
+      renderStats();
+      renderPreview();
+    }
+
+    function renderStats() {
+      statTotal.textContent = toPersianNumber(state.stats.total);
+      statBrands.textContent = toPersianNumber(state.stats.brands);
+      statCategories.textContent = toPersianNumber(state.stats.categories);
+      statImages.textContent = toPersianNumber(state.stats.images);
+      statPrices.textContent = toPersianNumber(state.stats.prices);
+      statExtras.textContent = toPersianNumber(state.stats.extras);
+    }
+
+    function renderPreview() {
+      previewList.replaceChildren();
+      const query = state.previewQuery;
+      const filteredProducts = query
+        ? state.products.filter(function (product) {
+          return createSearchIndex(product).includes(query);
+        })
+        : state.products;
+
+      previewCount.textContent = toPersianNumber(filteredProducts.length) + " محصول";
+
+      if (!state.products.length) {
+        previewList.append(createEmptyState("پس از آپلود فایل، ۲۰ محصول اول اینجا نمایش داده می‌شود."));
+        return;
+      }
+
+      if (!filteredProducts.length) {
+        previewList.append(createEmptyState("محصولی مطابق جستجوی فعلی پیدا نشد."));
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+      filteredProducts.slice(0, 20).forEach(function (product) {
+        fragment.append(createPreviewRow(product));
+      });
+      previewList.append(fragment);
+    }
+
+    function createPreviewRow(product) {
+      const row = document.createElement("article");
+      row.className = "preview-row";
+
+      const thumb = document.createElement("div");
+      thumb.className = "preview-thumb";
+      if (product.imageUrl) {
+        const image = document.createElement("img");
+        image.src = product.imageUrl;
+        image.alt = "";
+        image.loading = "lazy";
+        image.addEventListener("error", function () {
+          thumb.textContent = "بدون تصویر";
+          image.remove();
+        }, { once: true });
+        thumb.append(image);
+      } else {
+        thumb.textContent = "بدون تصویر";
+      }
+
+      const content = document.createElement("div");
+      content.className = "preview-content";
+
+      const title = document.createElement("div");
+      title.className = "preview-title";
+      title.textContent = product.title;
+      content.append(title);
+
+      const meta = document.createElement("div");
+      meta.className = "preview-meta";
+      [product.brand, product.price].filter(isMeaningful).forEach(function (value) {
+        const chip = document.createElement("span");
+        chip.className = "mini-chip";
+        chip.textContent = value;
+        meta.append(chip);
+      });
+
+      product.categories.slice(0, 3).forEach(function (category) {
+        const chip = document.createElement("span");
+        chip.className = "mini-chip";
+        chip.textContent = category;
+        meta.append(chip);
+      });
+
+      if (!meta.children.length) {
+        const chip = document.createElement("span");
+        chip.className = "mini-chip";
+        chip.textContent = "بدون متادیتا";
+        meta.append(chip);
+      }
+
+      content.append(meta);
+      row.append(thumb, content);
+      return row;
+    }
+
+    function createEmptyState(message) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = message;
+      return empty;
+    }
+
+    function downloadOutputHtml() {
+      if (!state.products.length) {
+        showError("ابتدا یک فایل معتبر آپلود کنید.");
+        return;
+      }
+
+      const html = buildOutputHtml({
+        products: state.products,
+        stats: state.stats,
+        sourceFile: state.fileName,
+        generatedAt: new Date().toISOString()
+      });
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const baseName = state.fileName.replace(/\.[^.]+$/, "") || "products";
+      link.href = url;
+      link.download = sanitizeFileName(baseName) + "-catalog.html";
+      document.body.append(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      showNotice("فایل HTML ساخته شد و دانلود آن شروع شد.");
+    }
+
+    function buildOutputHtml(payload) {
+      const embeddedData = safeJson(payload);
+      return `<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>کاتالوگ محصولات</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --line: #dde4f0;
+      --line-strong: #c8d2e3;
+      --text: #172033;
+      --muted: #667085;
+      --muted-strong: #475467;
+      --blue: #1d4ed8;
+      --violet: #6d28d9;
+      --green: #059669;
+      --red: #dc2626;
+      --cyan: #0891b2;
+      --shadow: 0 18px 44px rgba(30, 41, 59, 0.09);
+      --radius: 8px;
+      --font: "Vazirmatn", "IRANSans", "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        linear-gradient(180deg, rgba(37, 99, 235, 0.08), rgba(37, 99, 235, 0) 420px),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.75;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .page {
+      width: min(1280px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 56px;
+    }
+
+    .catalog-header {
+      display: grid;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .hero-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mark {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      place-items: center;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--blue), var(--violet));
+      color: #fff;
+      box-shadow: 0 12px 26px rgba(37, 99, 235, 0.23);
+      flex: 0 0 auto;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(1.35rem, 3vw, 2.25rem);
+      line-height: 1.3;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-top: 4px;
+      max-width: 720px;
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .summary-item {
+      min-height: 78px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.86);
+      box-shadow: 0 8px 20px rgba(30, 41, 59, 0.04);
+    }
+
+    .summary-item span {
+      color: var(--muted);
+      font-size: 0.83rem;
+    }
+
+    .summary-item strong {
+      display: block;
+      margin-top: 2px;
+      font-size: 1.35rem;
+      line-height: 1.25;
+    }
+
+    .controls {
+      display: grid;
+      gap: 12px;
+      margin: 18px 0;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 12px 30px rgba(30, 41, 59, 0.06);
+    }
+
+    .control-top {
+      display: grid;
+      grid-template-columns: minmax(240px, 1fr) repeat(5, auto);
+      gap: 10px;
+      align-items: center;
+    }
+
+    .search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 42px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 0 12px;
+      color: var(--muted);
+    }
+
+    .search input {
+      width: 100%;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--text);
+    }
+
+    .button,
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 38px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 11px;
+      text-decoration: none;
+      transition: background 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
+      white-space: nowrap;
+    }
+
+    .button:hover,
+    .chip:hover {
+      transform: translateY(-1px);
+      border-color: #aab8d0;
+    }
+
+    .button.primary,
+    .chip.is-active {
+      border-color: transparent;
+      background: linear-gradient(135deg, var(--blue), var(--violet));
+      color: #fff;
+    }
+
+    .button.ghost {
+      color: var(--muted-strong);
+    }
+
+    .button.danger {
+      border-color: #fecaca;
+      background: #fff7f7;
+      color: var(--red);
+    }
+
+    .filter-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .filter-group {
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface-soft);
+      padding: 12px;
+    }
+
+    .filter-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      color: var(--muted-strong);
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-height: 170px;
+      overflow: auto;
+      padding-bottom: 2px;
+    }
+
+    .chip small {
+      display: inline-grid;
+      min-width: 22px;
+      height: 22px;
+      place-items: center;
+      border-radius: 999px;
+      background: rgba(102, 112, 133, 0.12);
+      color: inherit;
+      padding: 0 6px;
+      font-size: 0.76rem;
+    }
+
+    .result-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 14px 0;
+      color: var(--muted-strong);
+    }
+
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .product-card {
+      position: relative;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      min-height: 100%;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.34);
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(248,250,252,0.98));
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+      cursor: pointer;
+      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease, opacity 160ms ease, filter 160ms ease;
+    }
+
+    .product-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(37, 99, 235, 0.34);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.13);
+    }
+
+    .product-card:focus-visible {
+      outline: 3px solid rgba(37, 99, 235, 0.28);
+      outline-offset: 3px;
+    }
+
+    .product-card.is-completed {
+      opacity: 0.72;
+      filter: saturate(0.72);
+      border-color: rgba(16, 185, 129, 0.32);
+      background: linear-gradient(180deg, #ffffff, #f4fbf7);
+    }
+
+    .product-card.is-completed .copy-box,
+    .product-card.is-completed .product-media,
+    .product-modal.is-completed .copy-box,
+    .product-modal.is-completed .product-media {
+      cursor: not-allowed;
+    }
+
+    .product-card.is-completed .card-image {
+      filter: grayscale(0.28);
+    }
+
+    .card-image {
+      display: grid;
+      width: 100%;
+      aspect-ratio: 1.05 / 1;
+      place-items: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 30% 22%, #ffffff 0, #eef6ff 34%, #f6f7fb 100%);
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .card-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 12px;
+      transition: transform 220ms ease;
+    }
+
+    .product-card:hover .card-image img {
+      transform: scale(1.035);
+    }
+
+    .card-summary {
+      display: grid;
+      gap: 9px;
+      padding: 13px;
+    }
+
+    .card-title {
+      min-height: 44px;
+      color: #111827;
+      font-size: 0.96rem;
+      font-weight: 900;
+      line-height: 1.55;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-meta {
+      display: grid;
+      gap: 7px;
+      color: var(--muted-strong);
+      font-size: 0.82rem;
+    }
+
+    .meta-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .meta-line span:last-child {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #334155;
+      font-weight: 800;
+    }
+
+    .card-price {
+      justify-self: start;
+      border-radius: 999px;
+      background: #ecfdf3;
+      color: #047857;
+      padding: 5px 10px;
+      font-size: 0.9rem;
+      font-weight: 950;
+    }
+
+    .card-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      font-weight: 950;
+      white-space: nowrap;
+    }
+
+    .status-pill::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: currentColor;
+      box-shadow: 0 0 0 4px currentColor;
+      opacity: 0.22;
+    }
+
+    .status-pill.is-pending {
+      background: #fef2f2;
+      color: #dc2626;
+    }
+
+    .status-pill.is-completed {
+      background: #ecfdf3;
+      color: #059669;
+    }
+
+    .quick-hint {
+      color: var(--blue);
+      font-size: 0.78rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .product-media {
+      display: grid;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      place-items: center;
+      overflow: hidden;
+      border: 1px solid #d7e0ee;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #eef6ff, #f4f7fb);
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.84rem;
+      padding: 0;
+      cursor: copy;
+    }
+
+    .product-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #fff;
+    }
+
+    .product-body {
+      min-width: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .card-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #edf2f7;
+    }
+
+    .card-status {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 30px;
+      border: 1px solid #fecaca;
+      border-radius: 999px;
+      background: #fef2f2;
+      color: #dc2626;
+      padding: 4px 10px;
+      font-size: 0.84rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .card-status.is-completed {
+      border-color: #bbf7d0;
+      background: #ecfdf3;
+      color: #047857;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .field,
+    .section {
+      display: grid;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .label {
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+
+    .copy-box {
+      position: relative;
+      width: 100%;
+      min-height: 32px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #ffffff;
+      color: var(--text);
+      padding: 6px 8px;
+      text-align: right;
+      font-size: 0.9rem;
+      overflow-wrap: anywhere;
+      transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+    }
+
+    .copy-box:hover {
+      border-color: #93c5fd;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.08);
+    }
+
+    .copy-box:disabled {
+      color: #94a3b8;
+      background: #f1f5f9;
+      box-shadow: none;
+    }
+
+    .copy-box.is-copied {
+      border-color: rgba(15, 159, 110, 0.45);
+      background: #ecfdf3;
+    }
+
+    .copy-box.is-copied::after {
+      content: "کپی شد";
+      position: absolute;
+      left: 10px;
+      top: -12px;
+      z-index: 2;
+      border-radius: 999px;
+      background: #12b76a;
+      color: #fff;
+      padding: 2px 8px;
+      font-size: 0.74rem;
+      box-shadow: 0 8px 18px rgba(18, 183, 106, 0.2);
+    }
+
+    .copy-box.empty {
+      color: var(--muted);
+      background: #f8fafc;
+    }
+
+    .product-link-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 32px;
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius);
+      background: #eff6ff;
+      color: #1d4ed8;
+      padding: 6px 10px;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 900;
+      transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
+    }
+
+    .product-link-button:hover {
+      border-color: #60a5fa;
+      background: #dbeafe;
+      transform: translateY(-1px);
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .badge-row .copy-box {
+      width: auto;
+      min-height: 28px;
+      padding: 4px 8px;
+      border-color: #bae6fd;
+      background: #ecfeff;
+      color: #0e7490;
+      font-size: 0.88rem;
+    }
+
+    .price-box {
+      color: #047857;
+      font-size: 0.95rem;
+      font-weight: 900;
+      background: #ecfdf3;
+      border-color: #bbf7d0;
+    }
+
+    .description {
+      white-space: pre-wrap;
+    }
+
+    .description.is-collapsed {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .toggle-text {
+      justify-self: start;
+      min-height: 32px;
+      border: 0;
+      border-radius: var(--radius);
+      background: #eef4ff;
+      color: var(--blue);
+      padding: 4px 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+
+    .attributes-table {
+      direction: ltr;
+      table-layout: fixed;
+    }
+
+    .attributes-table th,
+    .attributes-table td {
+      direction: rtl;
+      text-align: right;
+    }
+
+    th,
+    td {
+      width: 50%;
+      padding: 6px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    tr:last-child th,
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 800;
+    }
+
+    details.extra {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 10px;
+    }
+
+    details.extra summary {
+      color: var(--muted-strong);
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .extra-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: rgba(15, 23, 42, 0.38);
+      backdrop-filter: blur(12px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease;
+    }
+
+    .modal-overlay.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    .product-modal {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(240px, 34%) minmax(0, 1fr);
+      gap: 18px;
+      width: min(1040px, 100%);
+      max-height: min(86vh, 880px);
+      overflow: auto;
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 36px 90px rgba(15, 23, 42, 0.28);
+      padding: 16px;
+      transform: translateY(18px) scale(0.98);
+      transition: transform 220ms ease;
+    }
+
+    .modal-overlay.is-open .product-modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-side {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      display: grid;
+      gap: 12px;
+    }
+
+    .modal-main {
+      min-width: 0;
+      display: grid;
+      gap: 12px;
+      padding-left: 46px;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 2;
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border: 1px solid #e2e8f0;
+      border-radius: 999px;
+      background: #fff;
+      color: #334155;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.1);
+    }
+
+    .modal-close:hover {
+      border-color: #bfdbfe;
+      color: var(--blue);
+    }
+
+    .modal-title {
+      margin: 0;
+      color: #0f172a;
+      font-size: clamp(1.2rem, 2.2vw, 1.9rem);
+      line-height: 1.55;
+    }
+
+    .modal-kicker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .product-modal.is-completed {
+      background: rgba(248, 250, 252, 0.98);
+    }
+
+    .pagination {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .empty {
+      display: grid;
+      min-height: 200px;
+      place-items: center;
+      border: 1px dashed var(--line-strong);
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--muted);
+      text-align: center;
+      padding: 28px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 50%;
+      bottom: 22px;
+      z-index: 40;
+      transform: translateX(50%) translateY(20px);
+      border-radius: 999px;
+      background: #172033;
+      color: #fff;
+      padding: 9px 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms ease, transform 160ms ease;
+      box-shadow: 0 18px 34px rgba(23, 32, 51, 0.22);
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(50%) translateY(0);
+    }
+
+    .back-top {
+      position: fixed;
+      left: 18px;
+      bottom: 18px;
+      z-index: 12;
+      display: none;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--blue), var(--violet));
+      color: #fff;
+      box-shadow: 0 14px 28px rgba(37, 99, 235, 0.28);
+    }
+
+    .back-top.is-visible {
+      display: grid;
+    }
+
+    @media (max-width: 980px) {
+      .control-top,
+      .filter-panel {
+        grid-template-columns: 1fr;
+      }
+
+      .summary-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .hero-row {
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .field-grid,
+      .extra-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .products {
+        grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+        gap: 12px;
+      }
+
+      .card-summary {
+        padding: 11px;
+      }
+
+      .card-title {
+        min-height: 40px;
+        font-size: 0.88rem;
+      }
+
+      .product-modal {
+        grid-template-columns: 1fr;
+        max-height: 92vh;
+        padding: 12px;
+        border-radius: 22px;
+      }
+
+      .modal-side {
+        position: static;
+      }
+
+      .modal-main {
+        padding-left: 0;
+      }
+
+      .page {
+        width: min(100% - 22px, 1280px);
+        padding-top: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="catalog-header">
+      <div class="hero-row">
+        <div class="brand">
+          <div class="mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor">
+              <path d="M4 7.5 12 3l8 4.5-8 4.5L4 7.5Z"></path>
+              <path d="M4 12.5 12 17l8-4.5"></path>
+              <path d="M4 17.5 12 22l8-4.5"></path>
+            </svg>
+          </div>
+          <div>
+            <h1>کاتالوگ محصولات</h1>
+            <p class="subtitle" id="sourceText"></p>
+          </div>
+        </div>
+        <button class="button danger" type="button" id="clearFilters">پاک کردن فیلترها</button>
+      </div>
+      <section class="summary-strip" aria-label="خلاصه محصولات">
+        <div class="summary-item"><span>کل محصولات</span><strong id="sumTotal">۰</strong></div>
+        <div class="summary-item"><span>برندها</span><strong id="sumBrands">۰</strong></div>
+        <div class="summary-item"><span>دسته‌بندی‌ها</span><strong id="sumCategories">۰</strong></div>
+        <div class="summary-item"><span>دارای تصویر</span><strong id="sumImages">۰</strong></div>
+        <div class="summary-item"><span>دارای قیمت</span><strong id="sumPrices">۰</strong></div>
+      </section>
+    </header>
+
+    <section class="controls" aria-label="جستجو و فیلتر">
+      <div class="control-top">
+        <label class="search" for="searchInput">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input id="searchInput" type="search" placeholder="جستجو در عنوان، برند، دسته، توضیحات و ویژگی‌ها..." autocomplete="off">
+        </label>
+        <button class="chip is-active" type="button" data-sort="title">عنوان</button>
+        <button class="chip" type="button" data-sort="brand">برند</button>
+        <button class="chip" type="button" data-sort="price">قیمت</button>
+        <button class="chip" type="button" id="priceOnlyFilter" aria-pressed="false">فقط قیمت‌دارها</button>
+        <button class="button ghost" type="button" id="toggleDirection">صعودی</button>
+      </div>
+      <div class="filter-panel">
+        <div class="filter-group">
+          <div class="filter-title"><span>فیلتر برند</span><span id="brandFilterCount"></span></div>
+          <div class="chip-row" id="brandFilters" role="radiogroup" aria-label="فیلتر برند"></div>
+        </div>
+        <div class="filter-group">
+          <div class="filter-title"><span>فیلتر دسته‌بندی</span><span id="categoryFilterCount"></span></div>
+          <div class="chip-row" id="categoryFilters" role="radiogroup" aria-label="فیلتر دسته‌بندی"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="result-bar">
+      <strong id="resultCount">۰ محصول</strong>
+      <div class="chip-row" id="pageSizeControls" aria-label="تعداد محصول در هر صفحه"></div>
+    </div>
+
+    <section class="products" id="products" aria-label="محصولات"></section>
+    <nav class="pagination" id="pagination" aria-label="صفحه‌بندی"></nav>
+  </main>
+
+  <div class="modal-overlay" id="productModalOverlay" aria-hidden="true">
+    <section class="product-modal" id="productModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" type="button" aria-label="بستن">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" aria-hidden="true">
+          <path d="M18 6 6 18"></path>
+          <path d="m6 6 12 12"></path>
+        </svg>
+      </button>
+      <div class="modal-side" id="modalSide"></div>
+      <div class="modal-main" id="modalMain"></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">کپی شد</div>
+  <button class="back-top" id="backTop" type="button" aria-label="برگشت به بالای صفحه">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" aria-hidden="true">
+      <path d="m18 15-6-6-6 6"></path>
+    </svg>
+  </button>
+
+  <script>
+    "use strict";
+    const payload = ${embeddedData};
+    const products = Array.isArray(payload.products) ? payload.products : [];
+    const completedStorageKey = "productCatalogCompleted:" + stableHash(payload.sourceFile || "catalog");
+    const completedProducts = loadCompletedProducts();
+    const state = {
+      query: "",
+      brand: "__all__",
+      category: "__all__",
+      priceOnly: false,
+      sort: "title",
+      direction: "asc",
+      page: 1,
+      perPage: 24,
+      results: []
+    };
+
+    const collator = new Intl.Collator("fa", { numeric: true, sensitivity: "base" });
+    const searchInput = document.getElementById("searchInput");
+    const productsEl = document.getElementById("products");
+    const resultCount = document.getElementById("resultCount");
+    const brandFilters = document.getElementById("brandFilters");
+    const categoryFilters = document.getElementById("categoryFilters");
+    const modalOverlay = document.getElementById("productModalOverlay");
+    const productModal = document.getElementById("productModal");
+    const modalSide = document.getElementById("modalSide");
+    const modalMain = document.getElementById("modalMain");
+    const modalClose = document.getElementById("modalClose");
+    const pagination = document.getElementById("pagination");
+    const pageSizeControls = document.getElementById("pageSizeControls");
+    const toast = document.getElementById("toast");
+    const clearFilters = document.getElementById("clearFilters");
+    const priceOnlyFilter = document.getElementById("priceOnlyFilter");
+    const toggleDirection = document.getElementById("toggleDirection");
+    const backTop = document.getElementById("backTop");
+
+    const searchIndex = products.map(function (product) {
+      return normalizeForSearch([
+        product.title,
+        product.brand,
+        product.price,
+        product.content,
+        (product.categories || []).join(" "),
+        (product.attributes || []).map(function (item) { return item.name + " " + item.value; }).join(" "),
+        (product.extras || []).map(function (item) { return item.label + " " + item.value; }).join(" ")
+      ].join(" "));
+    });
+
+    initialize();
+
+    function initialize() {
+      document.getElementById("sourceText").textContent = createSourceText();
+      renderSummary();
+      renderFilterOptions();
+      renderPageSizeControls();
+      applyFilters();
+      bindEvents();
+    }
+
+    function bindEvents() {
+      searchInput.addEventListener("input", function () {
+        state.query = normalizeForSearch(searchInput.value);
+        state.page = 1;
+        applyFilters();
+      });
+
+      document.querySelectorAll("[data-sort]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          state.sort = button.dataset.sort;
+          state.page = 1;
+          document.querySelectorAll("[data-sort]").forEach(function (item) {
+            item.classList.toggle("is-active", item === button);
+          });
+          applyFilters();
+        });
+      });
+
+      toggleDirection.addEventListener("click", function () {
+        state.direction = state.direction === "asc" ? "desc" : "asc";
+        toggleDirection.textContent = state.direction === "asc" ? "صعودی" : "نزولی";
+        applyFilters();
+      });
+
+      priceOnlyFilter.addEventListener("click", function () {
+        state.priceOnly = !state.priceOnly;
+        priceOnlyFilter.classList.toggle("is-active", state.priceOnly);
+        priceOnlyFilter.setAttribute("aria-pressed", state.priceOnly ? "true" : "false");
+        state.page = 1;
+        applyFilters();
+      });
+
+      clearFilters.addEventListener("click", function () {
+        state.query = "";
+        state.brand = "__all__";
+        state.category = "__all__";
+        state.priceOnly = false;
+        state.sort = "title";
+        state.direction = "asc";
+        state.page = 1;
+        searchInput.value = "";
+        toggleDirection.textContent = "صعودی";
+        priceOnlyFilter.classList.remove("is-active");
+        priceOnlyFilter.setAttribute("aria-pressed", "false");
+        document.querySelectorAll("[data-sort]").forEach(function (item) {
+          item.classList.toggle("is-active", item.dataset.sort === "title");
+        });
+        renderFilterOptions();
+        applyFilters();
+      });
+
+      productsEl.addEventListener("click", function (event) {
+        const doneButton = event.target.closest("[data-toggle-done]");
+        if (doneButton) {
+          const card = doneButton.closest(".product-card");
+          if (card) toggleProductCompleted(card, doneButton.dataset.toggleDone || "");
+          return;
+        }
+
+        const card = event.target.closest(".product-card");
+        if (card && card.dataset.productIndex) {
+          openProductModal(Number(card.dataset.productIndex));
+        }
+      });
+
+      productsEl.addEventListener("keydown", function (event) {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        const card = event.target.closest(".product-card");
+        if (!card || !card.dataset.productIndex) return;
+        event.preventDefault();
+        openProductModal(Number(card.dataset.productIndex));
+      });
+
+      modalOverlay.addEventListener("click", function (event) {
+        if (event.target === modalOverlay) closeProductModal();
+      });
+
+      modalClose.addEventListener("click", closeProductModal);
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && modalOverlay.classList.contains("is-open")) {
+          closeProductModal();
+        }
+      });
+
+      productModal.addEventListener("click", function (event) {
+        const doneButton = event.target.closest("[data-toggle-done]");
+        if (doneButton) {
+          toggleProductCompleted(productModal, doneButton.dataset.toggleDone || "");
+          const listCard = productsEl.querySelector('[data-product-id="' + cssEscape(doneButton.dataset.toggleDone || "") + '"]');
+          if (listCard) setCardCompleted(listCard, completedProducts.has(doneButton.dataset.toggleDone || ""));
+          return;
+        }
+
+        const imageButton = event.target.closest("[data-image-copy]");
+        if (imageButton) {
+          if (imageButton.disabled) return;
+          copyImage(imageButton.dataset.imageCopy || "", imageButton);
+          return;
+        }
+
+        const copyButton = event.target.closest("[data-copy]");
+        if (copyButton) {
+          if (copyButton.disabled) return;
+          copyText(copyButton.dataset.copy || "", copyButton);
+          return;
+        }
+
+        const toggle = event.target.closest("[data-toggle-text]");
+        if (toggle) {
+          const id = toggle.dataset.toggleText;
+          const target = document.getElementById(id);
+          if (!target) return;
+          const expanded = target.classList.toggle("is-collapsed") === false;
+          toggle.textContent = expanded ? "نمایش کمتر" : "نمایش کامل";
+        }
+      });
+
+      pagination.addEventListener("click", function (event) {
+        const button = event.target.closest("[data-page]");
+        if (!button) return;
+        state.page = Number(button.dataset.page);
+        renderProducts();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      pageSizeControls.addEventListener("click", function (event) {
+        const button = event.target.closest("[data-page-size]");
+        if (!button) return;
+        state.perPage = Number(button.dataset.pageSize);
+        state.page = 1;
+        renderPageSizeControls();
+        renderProducts();
+      });
+
+      backTop.addEventListener("click", function () {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      window.addEventListener("scroll", function () {
+        backTop.classList.toggle("is-visible", window.scrollY > 420);
+      }, { passive: true });
+    }
+
+    function renderSummary() {
+      const stats = payload.stats || {};
+      document.getElementById("sumTotal").textContent = toPersianNumber(stats.total || products.length);
+      document.getElementById("sumBrands").textContent = toPersianNumber(stats.brands || countUnique(products, function (p) { return p.brand; }));
+      document.getElementById("sumCategories").textContent = toPersianNumber(stats.categories || countUniqueList(products, function (p) { return p.categories || []; }));
+      document.getElementById("sumImages").textContent = toPersianNumber(stats.images || products.filter(function (p) { return p.imageUrl; }).length);
+      document.getElementById("sumPrices").textContent = toPersianNumber(stats.prices || products.filter(function (p) { return p.price; }).length);
+    }
+
+    function renderFilterOptions() {
+      renderFilterGroup(brandFilters, getCounts(products, function (product) { return product.brand; }), state.brand, function (value) {
+        state.brand = value;
+        state.page = 1;
+        renderFilterOptions();
+        applyFilters();
+      });
+      renderFilterGroup(categoryFilters, getCounts(products, function (product) { return product.categories || []; }), state.category, function (value) {
+        state.category = value;
+        state.page = 1;
+        renderFilterOptions();
+        applyFilters();
+      });
+      document.getElementById("brandFilterCount").textContent = toPersianNumber(brandFilters.children.length) + " گزینه";
+      document.getElementById("categoryFilterCount").textContent = toPersianNumber(categoryFilters.children.length) + " گزینه";
+    }
+
+    function renderFilterGroup(container, counts, selected, onSelect) {
+      container.replaceChildren();
+      const allButton = createFilterChip("همه", products.length, "__all__", selected === "__all__", onSelect);
+      container.append(allButton);
+      counts.forEach(function (item) {
+        container.append(createFilterChip(item.label, item.count, item.label, selected === item.label, onSelect));
+      });
+    }
+
+    function createFilterChip(label, count, value, active, onSelect) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "chip" + (active ? " is-active" : "");
+      button.setAttribute("role", "radio");
+      button.setAttribute("aria-checked", active ? "true" : "false");
+      button.dataset.value = value;
+      const text = document.createElement("span");
+      text.textContent = label;
+      const badge = document.createElement("small");
+      badge.textContent = toPersianNumber(count);
+      button.append(text, badge);
+      button.addEventListener("click", function () {
+        onSelect(value);
+      });
+      return button;
+    }
+
+    function renderPageSizeControls() {
+      pageSizeControls.replaceChildren();
+      [24, 48, 96].forEach(function (size) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "chip" + (state.perPage === size ? " is-active" : "");
+        button.dataset.pageSize = String(size);
+        button.textContent = toPersianNumber(size) + " در صفحه";
+        pageSizeControls.append(button);
+      });
+    }
+
+    function applyFilters() {
+      let results = products.map(function (_, index) { return index; });
+      if (state.query) {
+        results = results.filter(function (index) {
+          return searchIndex[index].includes(state.query);
+        });
+      }
+      if (state.brand !== "__all__") {
+        results = results.filter(function (index) {
+          return products[index].brand === state.brand;
+        });
+      }
+      if (state.category !== "__all__") {
+        results = results.filter(function (index) {
+          return (products[index].categories || []).includes(state.category);
+        });
+      }
+      if (state.priceOnly) {
+        results = results.filter(function (index) {
+          return products[index].hasNumericPrice === true || Number.isFinite(products[index].priceValue);
+        });
+      }
+
+      results.sort(function (aIndex, bIndex) {
+        const a = products[aIndex];
+        const b = products[bIndex];
+        let compare = 0;
+        if (state.sort === "price") {
+          compare = (Number.isFinite(a.priceValue) ? a.priceValue : Number.POSITIVE_INFINITY) - (Number.isFinite(b.priceValue) ? b.priceValue : Number.POSITIVE_INFINITY);
+        } else if (state.sort === "brand") {
+          compare = collator.compare(a.brand || "", b.brand || "");
+        } else {
+          compare = collator.compare(a.title || "", b.title || "");
+        }
+        return state.direction === "asc" ? compare : -compare;
+      });
+
+      state.results = results;
+      state.page = Math.min(state.page, getPageCount());
+      if (state.page < 1) state.page = 1;
+      renderProducts();
+    }
+
+    function renderProducts() {
+      productsEl.replaceChildren();
+      resultCount.textContent = toPersianNumber(state.results.length) + " محصول نمایش داده شده";
+      if (!state.results.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "محصولی با فیلترهای فعلی پیدا نشد.";
+        productsEl.append(empty);
+        renderPagination();
+        return;
+      }
+
+      const start = (state.page - 1) * state.perPage;
+      const visibleIndexes = state.results.slice(start, start + state.perPage);
+      const fragment = document.createDocumentFragment();
+      visibleIndexes.forEach(function (index) {
+        fragment.append(createProductCard(products[index], index));
+      });
+      productsEl.append(fragment);
+      renderPagination();
+    }
+
+    function createProductCard(product, index) {
+      const card = document.createElement("article");
+      card.className = "product-card";
+      const productId = product.id || "p" + index;
+      card.dataset.productId = productId;
+      card.dataset.productIndex = String(index);
+      card.tabIndex = 0;
+      card.setAttribute("role", "button");
+      card.setAttribute("aria-label", (product.title || "محصول") + " - مشاهده جزئیات");
+
+      const media = document.createElement("div");
+      media.className = "card-image";
+      if (product.imageUrl) {
+        const image = document.createElement("img");
+        image.src = product.imageUrl;
+        image.alt = product.title || "تصویر محصول";
+        image.loading = "lazy";
+        image.addEventListener("error", function () {
+          media.textContent = "تصویر بارگذاری نشد";
+          image.remove();
+        }, { once: true });
+        media.append(image);
+      } else {
+        media.textContent = "بدون تصویر";
+      }
+
+      const summary = document.createElement("div");
+      summary.className = "card-summary";
+
+      const title = document.createElement("h2");
+      title.className = "card-title";
+      title.textContent = product.title || "بدون عنوان";
+      summary.append(title);
+
+      if (product.price) {
+        const price = document.createElement("div");
+        price.className = "card-price";
+        price.textContent = product.price;
+        summary.append(price);
+      }
+
+      const meta = document.createElement("div");
+      meta.className = "card-meta";
+      if (product.brand) meta.append(createMetaLine("برند", product.brand));
+      if (product.mainCategory) meta.append(createMetaLine("دسته اصلی", product.mainCategory));
+      summary.append(meta);
+
+      const statusRow = document.createElement("div");
+      statusRow.className = "card-status-row";
+      const statusPill = document.createElement("span");
+      statusPill.className = "status-pill is-pending";
+      statusPill.textContent = "انجام نشده";
+      statusPill.dataset.statusPill = "";
+      const doneButton = document.createElement("button");
+      doneButton.type = "button";
+      doneButton.className = "card-status";
+      doneButton.dataset.toggleDone = productId;
+      doneButton.textContent = "انجام شد";
+      statusRow.append(statusPill, doneButton);
+      summary.append(statusRow);
+
+      card.append(media, summary);
+      setCardCompleted(card, completedProducts.has(productId));
+      return card;
+    }
+
+    function createMetaLine(label, value) {
+      const row = document.createElement("div");
+      row.className = "meta-line";
+      const key = document.createElement("span");
+      key.textContent = label;
+      const val = document.createElement("span");
+      val.textContent = value;
+      row.append(key, val);
+      return row;
+    }
+
+    function openProductModal(index) {
+      const product = products[index];
+      if (!product) return;
+      const productId = product.id || "p" + index;
+      modalSide.replaceChildren();
+      modalMain.replaceChildren();
+      productModal.dataset.productId = productId;
+
+      modalSide.append(createModalMedia(product));
+      const doneButton = document.createElement("button");
+      doneButton.type = "button";
+      doneButton.className = "card-status";
+      doneButton.dataset.toggleDone = productId;
+      doneButton.textContent = "انجام شد";
+      modalSide.append(doneButton);
+
+      const title = document.createElement("h2");
+      title.className = "modal-title";
+      title.id = "modalTitle";
+      title.textContent = product.title || "بدون عنوان";
+      modalMain.append(title);
+
+      const kicker = document.createElement("div");
+      kicker.className = "modal-kicker";
+      if (product.price) {
+        const price = createCopyBox(product.price);
+        price.classList.add("price-box");
+        kicker.append(price);
+      }
+      if (product.url) kicker.append(createLinkField("لینک محصول", product.url));
+      modalMain.append(kicker);
+
+      const mainGrid = document.createElement("div");
+      mainGrid.className = "field-grid";
+      mainGrid.append(createField("عنوان محصول", product.title, "copy"));
+      if (product.brand) mainGrid.append(createField("برند", product.brand, "copy"));
+      if (product.price) mainGrid.append(createField("قیمت", product.price, "copy price"));
+      if (product.mainCategory) mainGrid.append(createField("دسته‌بندی اصلی", product.mainCategory, "copy"));
+      modalMain.append(mainGrid);
+
+      if (product.categories && product.categories.length) {
+        const section = document.createElement("section");
+        section.className = "section";
+        section.append(createLabel("دسته‌بندی‌ها"));
+        const badges = document.createElement("div");
+        badges.className = "badge-row";
+        product.categories.forEach(function (category) {
+          badges.append(createCopyBox(category));
+        });
+        section.append(badges);
+        modalMain.append(section);
+      }
+
+      if (product.content) {
+        const section = document.createElement("section");
+        section.className = "section";
+        section.append(createLabel("توضیحات"));
+        const descriptionId = "modal-desc-" + index;
+        const box = createCopyBox(product.content);
+        box.id = descriptionId;
+        box.classList.add("description");
+        if (product.content.length > 260) {
+          box.classList.add("is-collapsed");
+          const toggle = document.createElement("button");
+          toggle.type = "button";
+          toggle.className = "toggle-text";
+          toggle.dataset.toggleText = descriptionId;
+          toggle.textContent = "نمایش کامل";
+          section.append(box, toggle);
+        } else {
+          section.append(box);
+        }
+        modalMain.append(section);
+      }
+
+      if (product.attributes && product.attributes.length) {
+        modalMain.append(createAttributesTable(product.attributes));
+      }
+
+      if (product.extras && product.extras.length) {
+        modalMain.append(createExtraDetails(product.extras));
+      }
+
+      setCardCompleted(productModal, completedProducts.has(productId));
+      modalOverlay.classList.add("is-open");
+      modalOverlay.setAttribute("aria-hidden", "false");
+      document.body.classList.add("modal-open");
+      modalClose.focus({ preventScroll: true });
+    }
+
+    function closeProductModal() {
+      modalOverlay.classList.remove("is-open");
+      modalOverlay.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("modal-open");
+    }
+
+    function createModalMedia(product) {
+      const media = product.imageUrl ? document.createElement("button") : document.createElement("div");
+      media.className = "product-media";
+      if (product.imageUrl) {
+        media.type = "button";
+        media.dataset.imageCopy = product.imageUrl;
+        media.setAttribute("aria-label", "کپی تصویر محصول");
+        const image = document.createElement("img");
+        image.src = product.imageUrl;
+        image.alt = product.title || "تصویر محصول";
+        image.loading = "lazy";
+        image.addEventListener("error", function () {
+          media.textContent = "تصویر بارگذاری نشد";
+          image.remove();
+        }, { once: true });
+        media.append(image);
+      } else {
+        media.textContent = "بدون تصویر";
+      }
+      return media;
+    }
+
+    function createField(label, value, variant) {
+      const field = document.createElement("div");
+      field.className = "field";
+      field.append(createLabel(label));
+      const box = createCopyBox(value);
+      if (variant && variant.includes("price")) box.classList.add("price-box");
+      field.append(box);
+      return field;
+    }
+
+    function createLinkField(label, url) {
+      const field = document.createElement("div");
+      field.className = "field";
+      const anchor = document.createElement("a");
+      anchor.className = "product-link-button";
+      anchor.href = url;
+      anchor.target = "_blank";
+      anchor.rel = "noopener noreferrer";
+      anchor.textContent = "لینک محصول";
+      field.append(anchor);
+      return field;
+    }
+
+    function createAttributesTable(attributes) {
+      const section = document.createElement("section");
+      section.className = "section";
+      section.append(createLabel("جدول ویژگی‌ها"));
+      const table = document.createElement("table");
+      table.className = "attributes-table";
+      table.dir = "ltr";
+      const tbody = document.createElement("tbody");
+      attributes.forEach(function (attribute) {
+        const row = document.createElement("tr");
+        const keyCell = document.createElement("th");
+        const valueCell = document.createElement("td");
+        keyCell.append(createCopyBox(attribute.name || ""));
+        valueCell.append(createCopyBox(attribute.value || ""));
+        row.append(valueCell, keyCell);
+        tbody.append(row);
+      });
+      table.append(tbody);
+      section.append(table);
+      return section;
+    }
+
+    function createExtraDetails(extras) {
+      const details = document.createElement("details");
+      details.className = "extra";
+      const summary = document.createElement("summary");
+      summary.textContent = "اطلاعات بیشتر";
+      const grid = document.createElement("div");
+      grid.className = "extra-grid";
+      extras.forEach(function (item) {
+        const field = document.createElement("div");
+        field.className = "field";
+        field.append(createLabel(item.label));
+        field.append(createCopyBox(item.value));
+        grid.append(field);
+      });
+      details.append(summary, grid);
+      return details;
+    }
+
+    function createLabel(text) {
+      const label = document.createElement("span");
+      label.className = "label";
+      label.textContent = text;
+      return label;
+    }
+
+    function createCopyBox(value) {
+      const box = document.createElement("button");
+      box.type = "button";
+      box.className = "copy-box";
+      box.dataset.copy = value || "";
+      box.textContent = value || "";
+      if (!value) {
+        box.classList.add("empty");
+        box.setAttribute("aria-label", "مقدار خالی");
+      }
+      return box;
+    }
+
+    function renderPagination() {
+      pagination.replaceChildren();
+      const pageCount = getPageCount();
+      if (pageCount <= 1) return;
+
+      const previous = createPageButton("قبلی", Math.max(1, state.page - 1), state.page === 1);
+      pagination.append(previous);
+      const start = Math.max(1, state.page - 2);
+      const end = Math.min(pageCount, state.page + 2);
+      for (let page = start; page <= end; page += 1) {
+        const button = createPageButton(toPersianNumber(page), page, false);
+        button.classList.toggle("is-active", page === state.page);
+        pagination.append(button);
+      }
+      const next = createPageButton("بعدی", Math.min(pageCount, state.page + 1), state.page === pageCount);
+      pagination.append(next);
+    }
+
+    function createPageButton(label, page, disabled) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "chip";
+      button.dataset.page = String(page);
+      button.disabled = disabled;
+      button.textContent = label;
+      return button;
+    }
+
+    function getPageCount() {
+      return Math.max(1, Math.ceil(state.results.length / state.perPage));
+    }
+
+    function getCounts(items, getter) {
+      const counts = new Map();
+      items.forEach(function (item) {
+        const rawValue = getter(item);
+        const values = Array.isArray(rawValue) ? rawValue : [rawValue];
+        values.forEach(function (value) {
+          if (!isMeaningful(value)) return;
+          counts.set(value, (counts.get(value) || 0) + 1);
+        });
+      });
+      return Array.from(counts.entries())
+        .map(function (entry) { return { label: entry[0], count: entry[1] }; })
+        .sort(function (a, b) { return b.count - a.count || collator.compare(a.label, b.label); });
+    }
+
+    function createSourceText() {
+      const parts = [];
+      if (payload.sourceFile) parts.push("منبع: " + payload.sourceFile);
+      if (payload.generatedAt) {
+        try {
+          parts.push("ساخته‌شده در " + new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(payload.generatedAt)));
+        } catch (error) {
+          parts.push("خروجی مستقل HTML");
+        }
+      }
+      return parts.join(" · ") || "خروجی مستقل HTML";
+    }
+
+    async function copyText(text, element) {
+      if (!text) return;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          fallbackCopy(text);
+        }
+        markCopied(element);
+      } catch (error) {
+        fallbackCopy(text);
+        markCopied(element);
+      }
+    }
+
+    async function copyImage(url, element) {
+      if (!url) return;
+      try {
+        if (navigator.clipboard && window.ClipboardItem && window.isSecureContext) {
+          const response = await fetch(url, { mode: "cors" });
+          const blob = await response.blob();
+          const type = blob.type || "image/png";
+          await navigator.clipboard.write([new ClipboardItem({ [type]: blob })]);
+          markCopied(element);
+          showToast("تصویر کپی شد");
+          return;
+        }
+        await copyText(url, element);
+        showToast("لینک تصویر کپی شد");
+      } catch (error) {
+        await copyText(url, element);
+        showToast("لینک تصویر کپی شد");
+      }
+    }
+
+    function toggleProductCompleted(card, productId) {
+      if (!productId) return;
+      const nextState = !completedProducts.has(productId);
+      if (nextState) completedProducts.add(productId);
+      else completedProducts.delete(productId);
+      saveCompletedProducts();
+      setCardCompleted(card, nextState);
+    }
+
+    function setCardCompleted(card, isCompleted) {
+      card.classList.toggle("is-completed", isCompleted);
+      const doneButton = card.querySelector("[data-toggle-done]");
+      if (doneButton) {
+        doneButton.classList.toggle("is-completed", isCompleted);
+        doneButton.textContent = isCompleted ? "انجام شده" : "انجام شد";
+        doneButton.setAttribute("aria-pressed", isCompleted ? "true" : "false");
+      }
+      const statusPill = card.querySelector("[data-status-pill]");
+      if (statusPill) {
+        statusPill.classList.toggle("is-completed", isCompleted);
+        statusPill.classList.toggle("is-pending", !isCompleted);
+        statusPill.textContent = isCompleted ? "انجام شده" : "انجام نشده";
+      }
+      card.querySelectorAll("[data-copy], [data-image-copy]").forEach(function (element) {
+        element.disabled = isCompleted;
+      });
+    }
+
+    function loadCompletedProducts() {
+      try {
+        const raw = localStorage.getItem(completedStorageKey);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(parsed) ? parsed : []);
+      } catch (error) {
+        return new Set();
+      }
+    }
+
+    function saveCompletedProducts() {
+      try {
+        localStorage.setItem(completedStorageKey, JSON.stringify(Array.from(completedProducts)));
+      } catch (error) {
+        // Persistence is a convenience; the UI still works without storage.
+      }
+    }
+
+    function fallbackCopy(text) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.top = "-999px";
+      textarea.style.opacity = "0";
+      document.body.append(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      textarea.remove();
+    }
+
+    function markCopied(element) {
+      element.classList.add("is-copied");
+      clearTimeout(element.copyTimeout);
+      element.copyTimeout = setTimeout(function () {
+        element.classList.remove("is-copied");
+      }, 1100);
+      showToast("کپی شد");
+    }
+
+    function showToast(message) {
+      toast.textContent = message || "کپی شد";
+      toast.classList.add("is-visible");
+      clearTimeout(toast.hideTimeout);
+      toast.hideTimeout = setTimeout(function () {
+        toast.classList.remove("is-visible");
+      }, 1100);
+    }
+
+    function normalizeForSearch(value) {
+      return String(value || "")
+        .replace(/[ي]/g, "ی")
+        .replace(/[ك]/g, "ک")
+        .replace(/[۰-۹]/g, function (digit) { return "۰۱۲۳۴۵۶۷۸۹".indexOf(digit); })
+        .replace(/[٠-٩]/g, function (digit) { return "٠١٢٣٤٥٦٧٨٩".indexOf(digit); })
+        .toLowerCase()
+        .replace(/\\s+/g, " ")
+        .trim();
+    }
+
+    function cssEscape(value) {
+      if (window.CSS && typeof window.CSS.escape === "function") return window.CSS.escape(value);
+      return String(value || "").replace(/["\\\\]/g, "\\\\$&");
+    }
+
+    function stableHash(value) {
+      let hash = 0;
+      const text = String(value || "catalog");
+      for (let index = 0; index < text.length; index += 1) {
+        hash = ((hash << 5) - hash + text.charCodeAt(index)) | 0;
+      }
+      return Math.abs(hash).toString(36);
+    }
+
+    function isMeaningful(value) {
+      const text = String(value == null ? "" : value).trim().toLowerCase();
+      return Boolean(text) && !["null", "undefined", "nan", "none", "n/a", "na", "-", "--", "_"].includes(text);
+    }
+
+    function toPersianNumber(value) {
+      return String(value == null ? "" : value).replace(/[0-9]/g, function (digit) {
+        return "۰۱۲۳۴۵۶۷۸۹"[Number(digit)];
+      });
+    }
+
+    function countUnique(items, getter) {
+      const set = new Set();
+      items.forEach(function (item) {
+        const value = getter(item);
+        if (isMeaningful(value)) set.add(value);
+      });
+      return set.size;
+    }
+
+    function countUniqueList(items, getter) {
+      const set = new Set();
+      items.forEach(function (item) {
+        getter(item).forEach(function (value) {
+          if (isMeaningful(value)) set.add(value);
+        });
+      });
+      return set.size;
+    }
+  <\/script>
+</body>
+</html>`;
+    }
+
+    function resetApp() {
+      fileInput.value = "";
+      resetDataOnly();
+      hideMessages();
+      showNotice("فرم پاک شد. فایل جدیدی انتخاب کنید.");
+    }
+
+    function resetDataOnly() {
+      state.fileName = "";
+      state.products = [];
+      state.stats = createEmptyStats();
+      state.previewQuery = "";
+      filePill.classList.remove("is-visible");
+      fileNameEl.textContent = "";
+      statusText.textContent = "هنوز فایلی انتخاب نشده است.";
+      clearButton.disabled = true;
+      buildButton.disabled = true;
+      previewSearch.disabled = true;
+      previewSearch.value = "";
+      renderStats();
+      renderPreview();
+    }
+
+    function setLoading(isLoading) {
+      loader.classList.toggle("is-visible", isLoading);
+      buildButton.disabled = isLoading || !state.products.length;
+      clearButton.disabled = isLoading || !state.products.length;
+      fileInput.disabled = isLoading;
+    }
+
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.classList.add("is-visible");
+      noticeBox.classList.remove("is-visible");
+    }
+
+    function showNotice(message) {
+      noticeBox.textContent = message;
+      noticeBox.classList.add("is-visible");
+      errorBox.classList.remove("is-visible");
+    }
+
+    function hideMessages() {
+      errorBox.classList.remove("is-visible");
+      noticeBox.classList.remove("is-visible");
+    }
+
+    function getMappedValue(row, header) {
+      return header ? row[header] : "";
+    }
+
+    function cleanHeader(value) {
+      return cleanText(value).replace(/[_-]+/g, " ");
+    }
+
+    function cleanText(value) {
+      if (value == null) return "";
+      return String(value)
+        .replace(/\u0000/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function normalizeKey(value) {
+      return cleanText(value)
+        .replace(/[ي]/g, "ی")
+        .replace(/[ك]/g, "ک")
+        .toLowerCase()
+        .replace(/[\s\-]+/g, "_")
+        .replace(/[^\w\u0600-\u06FF]+/g, "_")
+        .replace(/^_+|_+$/g, "");
+    }
+
+    function isMeaningful(value) {
+      const text = cleanText(value).toLowerCase();
+      return Boolean(text) && !invalidTextValues.has(text);
+    }
+
+    function uniqueValues(values) {
+      const seen = new Set();
+      const result = [];
+      values.forEach(function (value) {
+        const cleaned = cleanText(value);
+        if (!isMeaningful(cleaned) || seen.has(cleaned)) return;
+        seen.add(cleaned);
+        result.push(cleaned);
+      });
+      return result;
+    }
+
+    function sanitizeUrl(value) {
+      const text = cleanText(value);
+      if (!isMeaningful(text)) return "";
+      const candidate = /^www\./i.test(text) ? "https://" + text : text;
+      try {
+        const url = new URL(candidate);
+        return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+      } catch (error) {
+        return "";
+      }
+    }
+
+    function sanitizeImageUrl(value) {
+      return sanitizeUrl(value);
+    }
+
+    function parsePriceNumber(value) {
+      const normalized = normalizeDigits(value)
+        .replace(/[^\d.,\-]/g, "")
+        .replace(/,/g, "");
+      const number = Number.parseFloat(normalized);
+      return Number.isFinite(number) ? number : Number.POSITIVE_INFINITY;
+    }
+
+    function normalizeDigits(value) {
+      return String(value || "")
+        .replace(/[۰-۹]/g, function (digit) { return "۰۱۲۳۴۵۶۷۸۹".indexOf(digit); })
+        .replace(/[٠-٩]/g, function (digit) { return "٠١٢٣٤٥٦٧٨٩".indexOf(digit); });
+    }
+
+    function normalizeForSearch(value) {
+      return normalizeDigits(value)
+        .replace(/[ي]/g, "ی")
+        .replace(/[ك]/g, "ک")
+        .toLowerCase()
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function createSearchIndex(product) {
+      return normalizeForSearch([
+        product.title,
+        product.brand,
+        product.price,
+        product.content,
+        product.categories.join(" "),
+        product.attributes.map(function (item) { return item.name + " " + item.value; }).join(" "),
+        product.extras.map(function (item) { return item.label + " " + item.value; }).join(" ")
+      ].join(" "));
+    }
+
+    function safeJson(value) {
+      return JSON.stringify(value)
+        .replace(/</g, "\\u003c")
+        .replace(/>/g, "\\u003e")
+        .replace(/&/g, "\\u0026")
+        .replace(/\u2028/g, "\\u2028")
+        .replace(/\u2029/g, "\\u2029");
+    }
+
+    function sanitizeFileName(value) {
+      return cleanText(value)
+        .replace(/[\\/:*?"<>|]+/g, "-")
+        .replace(/\s+/g, "-")
+        .replace(/-+/g, "-")
+        .replace(/^-|-$/g, "") || "products";
+    }
+
+    function getFileExtension(fileName) {
+      return String(fileName || "").split(".").pop().toLowerCase();
+    }
+
+    function toPersianNumber(value) {
+      return String(value == null ? "" : value).replace(/[0-9]/g, function (digit) {
+        return "۰۱۲۳۴۵۶۷۸۹"[Number(digit)];
+      });
+    }
+  </script>
+</body>
+</html>
